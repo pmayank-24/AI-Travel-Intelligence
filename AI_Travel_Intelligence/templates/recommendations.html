@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <title>Your Travel Recommendations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/recommendations.css') }}" />
+  </head>
+
+  <body class="recommendations-page">
+    <main class="container recommendations-shell">
+      <header class="header recommendations-header">
+        <span class="page-eyebrow">THE DISCOVERY LIST</span>
+        <h1>Places worth discovering<span>.</span></h1>
+        <p>Here are the destinations that best match the preferences you selected.</p>
+      </header>
+
+      <section class="preferences-card recommendations-preferences">
+        <div class="preferences-heading">
+          <div>
+            <span class="page-eyebrow">YOUR SEARCH</span>
+            <h2>Trip preferences</h2>
+          </div>
+          <span class="trip-summary">{{ days|int }} days · {{ travelers }} traveller(s)</span>
+        </div>
+
+        <div class="preference-grid">
+          <div>
+            <strong>Travel style</strong>
+            <span>
+              {% set trip_labels = {
+                'Adventure': 'Adventure & Thrill', 'Nature': 'Nature & Wildlife',
+                'Cultural': 'Culture & Local Experiences', 'Heritage': 'History & Heritage',
+                'Beach': 'Beach & Relaxation', 'Religious': 'Spiritual & Pilgrimage',
+                'Photography': 'Photography & Scenic Views', 'Food': 'Food & Local Cuisine'
+              } %}
+              {{ trip_labels.get(trip_type, trip_type or 'Any Type') }}
+            </span>
+          </div>
+          <div>
+            <strong>Preferred region</strong>
+            <span>{{ region or 'Anywhere in India' }}</span>
+          </div>
+          <div>
+            <strong>Travel season</strong>
+            <span>
+              {% set season_labels = {'Autumn': 'Autumn / Fall', 'Post-Monsoon': 'After the Monsoon'} %}
+              {{ season_labels.get(season, season or 'Any Season') }}
+            </span>
+          </div>
+          <div>
+            <strong>Ease of access</strong>
+            <span>
+              {% set access_labels = {'Easy': 'Easy to Reach', 'Moderate': 'Some Travel Required', 'Difficult': 'Remote / Challenging to Reach'} %}
+              {{ access_labels.get(accessibility, accessibility or 'No Preference') }}
+            </span>
+          </div>
+          <div>
+            <strong>Travelling with</strong>
+            <span>
+              {% set group_labels = {
+                'Families': 'Family', 'Couples': 'Couple / Partners',
+                'Young adults': 'Friends / Group', 'Solo travelers': 'Solo Traveller',
+                'Adventure seekers': 'Adventure Lovers', 'Nature lovers': 'Nature Lovers'
+              } %}
+              {{ group_labels.get(ideal_for, ideal_for or 'Anyone') }}
+            </span>
+          </div>
+          <div>
+            <strong>Activity</strong>
+            <span>
+              {% set activity_labels = {
+                'Hiking': 'Hiking & Walking Trails', 'Sightseeing': 'Sightseeing & Exploring',
+                'Water sports': 'Water Sports', 'Wildlife': 'Wildlife & Nature'
+              } %}
+              {{ activity_labels.get(activity, activity or 'Any Activity') }}
+            </span>
+          </div>
+          <div>
+            <strong>Budget style</strong>
+            <span>
+              {% set budget_labels = {'Budget': 'Budget-Friendly', 'Mid-Range': 'Comfortable / Mid-Range', 'Luxury': 'Luxury / Premium'} %}
+              {{ budget_labels.get(budget_category, budget_category) }}
+            </span>
+          </div>
+          <div>
+            <strong>Total budget</strong>
+            <span>
+              {% if budget %}₹{{ budget|int }}{% else %}Not specified{% endif %}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="discovery-section">
+        <div class="results-heading">
+          <div>
+            <span class="page-eyebrow">THE DISCOVERY LIST</span>
+            <h2 class="results-title">Recommended destinations</h2>
+          </div>
+          <span class="results-count">
+            {% if recommendations %}{{ recommendations|length }} matches shown{% else %}0 matches shown{% endif %}
+          </span>
+        </div>
+
+        <div class="recommendations-container">
+          {% for destination in recommendations %}
+          <article class="destination-card recommendation-card">
+            <div class="recommendation-card-top">
+              <span class="rank">{{ "%02d"|format(loop.index) }}</span>
+              <span class="recommendation-label">AI recommendation</span>
+            </div>
+
+            <div class="destination-heading">
+              <div>
+                <h3>{{ destination.Destination }}</h3>
+                <p class="location">{{ destination.State }} <span>·</span> {{ destination.Region }}</p>
+              </div>
+              <span class="popularity-pill">★ {{ "%.1f"|format(destination.Popularity_Score|float) }}/10 popularity</span>
+            </div>
+
+            <div class="recommendation-metrics">
+              <div class="metric-box">
+                <span>Similarity</span>
+                <strong>{{ "%.1f"|format(destination.Similarity_Score|float) }}<small>%</small></strong>
+              </div>
+              <div class="metric-box">
+                <span>Preference match</span>
+                <strong>{{ "%.1f"|format(destination.Preference_Match|float) }}<small>%</small></strong>
+              </div>
+              <div class="metric-box metric-highlight">
+                <span>Overall score</span>
+                <strong>{{ "%.1f"|format(destination.Final_Score|float) }}<small>%</small></strong>
+              </div>
+              <div class="metric-box">
+                <span>Suggested stay</span>
+                <strong>{{ destination.Minimum_Days|int }}–{{ destination.Maximum_Days|int }}<small> days</small></strong>
+              </div>
+            </div>
+
+            <div class="recommendation-reason">
+              <strong><span aria-hidden="true">✦</span> Why this destination?</strong>
+              <p>{{ destination.Recommendation_Reason }}</p>
+            </div>
+
+            <div class="recommendation-budget">
+              <div>
+                <span>Estimated total trip budget</span>
+                <strong>₹{{ destination.Budget_Info.trip_min|int }} – ₹{{ destination.Budget_Info.trip_max|int }}</strong>
+                <small>{{ destination.Budget_Info.days }} days · {{ destination.Budget_Info.travelers }} traveller(s) · {{ budget_category }}</small>
+              </div>
+              <span class="budget-status">{{ destination.Budget_Status.status }}</span>
+            </div>
+
+            <form class="travel-plan-button-container" action="{{ url_for('travel_plan') }}" method="POST">
+              <input type="hidden" name="destination" value="{{ destination.Destination }}" />
+              <input type="hidden" name="days" value="{{ days }}" />
+              <input type="hidden" name="travelers" value="{{ travelers }}" />
+              <input type="hidden" name="budget_category" value="{{ budget_category }}" />
+              <input type="hidden" name="budget" value="{{ budget or '' }}" />
+              <button type="submit" class="travel-plan-button">
+                Explore full travel plan <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </article>
+          {% else %}
+          <div class="destination-card no-results-card">
+            <span class="no-results-symbol" aria-hidden="true">⌁</span>
+            <h2>No exact matches this time</h2>
+            <p>We couldn't find a destination matching every selected preference. Try removing one filter or choosing a broader region or season.</p>
+            <a href="/" class="adjust-preferences-button">Adjust my preferences <span aria-hidden="true">→</span></a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <div class="back-container">
+        <a href="/" class="back-button">← Plan another trip</a>
+      </div>
+    </main>
+  </body>
+</html>

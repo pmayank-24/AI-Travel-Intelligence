@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Find Indian destinations that match your travel preferences, trip length and budget.">
+  <title>AI Travel Intelligence | Discover Your Next Journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="home-page">
+  <header class="site-nav">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">✦</span><span>TRAVEL<span class="brand-light"> INTELLIGENCE</span></span></a>
+    <span class="nav-caption">EXPLORE INDIA, YOUR WAY</span>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR JOURNEY, PERSONALISED</p>
+        <h1>Find the place<br>that feels like <em>you.</em></h1>
+        <p class="hero-copy">Tell us what you love, when you want to travel and what you want to spend. We'll help you discover destinations across India that fit your style.</p>
+        <div class="hero-points"><span>✦ Preference-based discovery</span><span>✦ Budget estimates</span><span>✦ Day-wise travel plans</span></div>
+      </div>
+      <div class="hero-note"><span class="hero-note-icon">⌁</span><span>93 destinations<br><strong>One thoughtful journey</strong></span></div>
+    </section>
+
+    <section class="planner-section" id="plan-your-trip">
+      <div class="section-heading">
+        <div><p class="eyebrow eyebrow-dark">LET'S PLAN SOMETHING GREAT</p><h2>Build your travel profile</h2></div>
+        <p>Choose your preferences below. You can leave options open if you're flexible.</p>
+      </div>
+
+      <form class="planner-card" action="{{ url_for('recommend') }}" method="POST">
+        <div class="form-section-title"><span class="step-number">01</span><div><h3>Your travel style</h3><p>What kind of experience are you looking for?</p></div></div>
+        <div class="form-grid">
+          <div class="form-group"><label for="trip_type">Type of trip</label><select name="trip_type" id="trip_type"><option value="">Any type</option><option value="Adventure">Adventure & thrill</option><option value="Nature">Nature & wildlife</option><option value="Cultural">Culture & local experiences</option><option value="Heritage">History & heritage</option><option value="Beach">Beach & relaxation</option><option value="Religious">Spiritual & pilgrimage</option><option value="Photography">Photography & scenic views</option><option value="Food">Food & local cuisine</option></select></div>
+          <div class="form-group"><label for="ideal_for">Who are you travelling with?</label><select name="ideal_for" id="ideal_for"><option value="">Anyone / no preference</option><option value="Families">Family</option><option value="Couples">Couple / partners</option><option value="Young adults">Friends / group</option><option value="Solo travelers">Solo traveller</option><option value="Adventure seekers">Adventure lovers</option><option value="Nature lovers">Nature lovers</option></select></div>
+          <div class="form-group"><label for="activity">Preferred activity</label><select name="activity" id="activity"><option value="">Anything / no preference</option><option value="Trekking">Trekking</option><option value="Hiking">Hiking & walking trails</option><option value="Photography">Photography</option><option value="Sightseeing">Sightseeing & exploring</option><option value="Camping">Camping</option><option value="Water sports">Water sports</option><option value="Wildlife">Wildlife & nature</option></select></div>
+          <div class="form-group"><label for="accessibility">Ease of access</label><select name="accessibility" id="accessibility"><option value="">No preference</option><option value="Easy">Easy to reach</option><option value="Moderate">Some travel required</option><option value="Difficult">Remote / challenging to reach</option></select></div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-title"><span class="step-number">02</span><div><h3>Where and when</h3><p>Set the broad direction for your journey.</p></div></div>
+        <div class="form-grid">
+          <div class="form-group"><label for="region">Preferred region</label><select name="region" id="region"><option value="">Anywhere in India</option><option value="North India">North India</option><option value="South India">South India</option><option value="West India">West India</option><option value="East India">East India</option><option value="Central India">Central India</option><option value="Northeast India">Northeast India</option><option value="Island Territory">Island destinations</option></select></div>
+          <div class="form-group"><label for="season">Travel season</label><select name="season" id="season"><option value="">Any season</option><option value="Summer">Summer</option><option value="Winter">Winter</option><option value="Monsoon">Monsoon / rainy season</option><option value="Spring">Spring</option><option value="Autumn">Autumn / fall</option><option value="Post-Monsoon">After the monsoon</option></select></div>
+        </div>
+
+        <div class="form-divider"></div>
+        <div class="form-section-title"><span class="step-number">03</span><div><h3>Your trip details</h3><p>We'll use these details to estimate your trip cost.</p></div></div>
+        <div class="form-grid form-grid-four">
+          <div class="form-group"><label for="days">Trip duration</label><div class="input-with-unit"><input type="number" name="days" id="days" min="1" max="30" value="5" required><span>days</span></div></div>
+          <div class="form-group"><label for="travelers">Travellers</label><div class="input-with-unit"><input type="number" name="travelers" id="travelers" min="1" max="20" value="1" required><span>people</span></div></div>
+          <div class="form-group"><label for="budget_category">Travel style</label><select name="budget_category" id="budget_category"><option value="Budget">Budget-friendly</option><option value="Mid-Range">Mid-range comfort</option><option value="Luxury">Luxury / premium</option></select></div>
+          <div class="form-group"><label for="budget">Total budget <span class="optional-label">optional</span></label><div class="input-with-unit"><span class="currency-symbol">₹</span><input type="number" name="budget" id="budget" min="0" step="500" placeholder="e.g. 25000"></div></div>
+        </div>
+
+        <div class="form-footer"><p>Your recommendations are generated from destination information in the project dataset. Cost figures are estimates, not live quotes.</p><button class="primary-button" type="submit">Find my destinations <span>→</span></button></div>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer"><span>AI TRAVEL INTELLIGENCE</span><span>Discover thoughtfully. Travel meaningfully.</span></footer>
+</body>
+</html>

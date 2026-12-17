@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ plan.destination }} Travel Plan | AI Travel Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body class="inner-page">
+    <header class="site-nav inner-nav">
+      <a class="brand" href="{{ url_for('home') }}"
+        ><span class="brand-mark">✦</span
+        ><span>TRAVEL<span class="brand-light"> INTELLIGENCE</span></span></a
+      ><a class="nav-link" href="{{ url_for('home') }}">Plan another trip →</a>
+    </header>
+    <main class="page-shell travel-plan-shell">
+      <section class="plan-hero">
+        <p class="eyebrow">YOUR JOURNEY STARTS HERE</p>
+        <h1>{{ plan.destination }}</h1>
+        <p>{{ plan.state }} <span>·</span> {{ plan.region }}</p>
+        <div class="plan-hero-meta">
+          <span>◷ {{ plan.trip_details.days }} days</span
+          ><span>♙ {{ plan.trip_details.travelers }} traveller(s)</span
+          ><span>₹ {{ plan.trip_details.budget_category }}</span>
+        </div>
+      </section>
+
+      <section class="summary-grid">
+        <div class="summary-tile">
+          <span>TRIP DURATION</span
+          ><strong>{{ plan.trip_details.days }} <small>days</small></strong>
+        </div>
+        <div class="summary-tile">
+          <span>TRAVELLERS</span
+          ><strong>{{ plan.trip_details.travelers }}</strong>
+        </div>
+        <div class="summary-tile">
+          <span>IDEAL DURATION</span
+          ><strong
+            >{{ plan.additional_information.ideal_days|float|int }}
+            <small>days</small></strong
+          >
+        </div>
+        <div class="summary-tile">
+          <span>TRAVEL STYLE</span
+          ><strong class="summary-word"
+            >{{ plan.trip_details.budget_category }}</strong
+          >
+        </div>
+      </section>
+
+      <section class="content-card budget-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">PLAN YOUR SPENDING</p>
+            <h2>Estimated trip budget</h2>
+          </div>
+          <span class="estimate-tag">ESTIMATE ONLY</span>
+        </div>
+        <div class="budget-total">
+          <span
+            >Estimated total for {{ plan.trip_details.days }} days / {{
+            plan.trip_details.travelers }} traveller(s)</span
+          ><strong
+            >₹{{ plan.budget.trip_min|int }} – ₹{{ plan.budget.trip_max|int
+            }}</strong
+          ><small>Average estimate: ₹{{ plan.budget.trip_average|int }}</small>
+        </div>
+        <div class="cost-grid">
+          <div>
+            <span>Daily estimate</span
+            ><strong
+              >₹{{ plan.budget.daily_min|int }} – ₹{{ plan.budget.daily_max|int
+              }}</strong
+            >
+          </div>
+          <div>
+            <span>Accommodation / day</span
+            ><strong
+              >₹{{ plan.budget.accommodation_min|int }} – ₹{{
+              plan.budget.accommodation_max|int }}</strong
+            >
+          </div>
+          <div>
+            <span>Food / day</span
+            ><strong
+              >₹{{ plan.budget.food_min|int }} – ₹{{ plan.budget.food_max|int
+              }}</strong
+            >
+          </div>
+          <div>
+            <span>Activities / day</span
+            ><strong
+              >₹{{ plan.budget.activities_min|int }} – ₹{{
+              plan.budget.activities_max|int }}</strong
+            >
+          </div>
+          <div>
+            <span>Local transport / day</span
+            ><strong
+              >₹{{ plan.budget.local_transport_min|int }} – ₹{{
+              plan.budget.local_transport_max|int }}</strong
+            >
+          </div>
+        </div>
+        <div class="budget-status-row">
+          <strong>Budget check</strong
+          ><span
+            class="budget-status {% if plan.budget_status.within_budget == true %}status-good{% elif plan.budget_status.within_budget == false %}status-warn{% endif %}"
+            >{{ plan.budget_status.status }}</span
+          >
+        </div>
+        <p class="fine-print">
+          These are indicative dataset-based estimates, not live hotel,
+          transport or activity prices. Actual costs may vary by date,
+          availability and travel choices.
+        </p>
+      </section>
+
+      <section class="content-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">PLACES TO STAY</p>
+            <h2>Accommodation</h2>
+          </div>
+
+          {% if accommodation_properties %}
+          <span class="estimate-tag">OPENSTREETMAP</span>
+          {% else %}
+          <span class="estimate-tag">DATASET OPTIONS</span>
+          {% endif %}
+        </div>
+
+        {% if plan.accommodation.options or plan.accommodation.guidance %} {% if
+        plan.accommodation.options %}
+        <p class="section-description">
+          Suggested accommodation types for {{ plan.destination }} based on the
+          project dataset:
+        </p>
+
+        <div class="detail-grid">
+          {% for option in plan.accommodation.options %}
+          <div class="detail-item">
+            <span>{{ option.category }}</span>
+            <strong>{{ option.name }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% if plan.accommodation.guidance %}
+        <p class="section-description">
+          Additional accommodation guidance for this destination:
+        </p>
+
+        <div class="detail-grid">
+          {% for item in plan.accommodation.guidance %}
+          <div class="detail-item">
+            <span>Accommodation Guidance</span>
+            <strong>{{ item.name }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %} {% else %}
+        <p class="section-description">
+          The project dataset does not currently specify accommodation
+          information for this destination.
+        </p>
+        {% endif %} {% if accommodation_properties %}
+        <div class="property-grid">
+          {% for property in accommodation_properties %}
+          <article class="property-card">
+            <span class="property-type">
+              {{ property.type or 'Accommodation' }}
+            </span>
+
+            <h3>{{ property.name }}</h3>
+
+            {% if property.price_min or property.price_max %}
+            <p>
+              Listed price: {{ property.price_min or 'Not listed' }} – {{
+              property.price_max or 'Not listed' }}
+            </p>
+            {% else %}
+            <p>Price not available in the dataset</p>
+            {% endif %}
+
+            <div class="property-links">
+              {% if property.website %}
+              <a
+                href="{{ property.website if property.website.startswith('http') else 'https://' ~ property.website }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Website ↗</a
+              >
+              {% endif %} {% if property.source %}
+              <a
+                href="{{ property.source }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Map source ↗</a
+              >
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="fine-print">
+          No named property listings are currently available in the project's
+          accommodation catalogue for this destination. This does not mean
+          accommodation is unavailable; it means the project does not yet have
+          verified property records here.
+        </p>
+        {% endif %}
+      </section>
+      <section class="content-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">GETTING THERE</p>
+            <h2>Transportation overview</h2>
+          </div>
+          <span class="section-symbol">↗</span>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Accessibility</span>
+            <strong>{{ plan.transport.accessibility }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Nearest airport</span>
+            <strong>
+              {{ plan.transport.airport_name }}{% if
+              plan.transport.airport_distance_km is not none %} · {{
+              plan.transport.airport_distance_km }} km{% endif %}
+            </strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Nearest railway station</span>
+            <strong>
+              {{ plan.transport.railway_name }}{% if
+              plan.transport.railway_distance_km is not none %} · {{
+              plan.transport.railway_distance_km }} km{% endif %}
+            </strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Road connectivity</span>
+            <strong>{{ plan.transport.road_connectivity }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">DON'T MISS THESE</p>
+            <h2>Attractions & activities</h2>
+          </div>
+          <span class="section-symbol">✧</span>
+        </div>
+        <div class="two-column-content">
+          <div>
+            <h3 class="subsection-heading">Primary attractions</h3>
+            <ul class="clean-list">
+              {% for attraction in plan.attractions.attractions %}
+              <li>{{ attraction }}</li>
+              {% else %}
+              <li>Attraction details are not available.</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div>
+            <h3 class="subsection-heading">Things to do</h3>
+            <ul class="clean-list">
+              {% for activity in plan.attractions.activities %}
+              <li>{{ activity }}</li>
+              {% else %}
+              <li>Activity details are not available.</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">A DAY AT A TIME</p>
+            <h2>Your suggested itinerary</h2>
+          </div>
+          <span class="section-symbol">◷</span>
+        </div>
+
+        <div class="itinerary-list">
+          {% for alternative in plan.itinerary.alternatives %}
+
+          <div class="itinerary-alternative">
+            <h3>{{ alternative.title }}</h3>
+
+            {% if alternative.is_guidance %}
+            <p>{{ alternative.guidance }}</p>
+
+            {% else %} {% for day in alternative.itinerary_blocks %}
+            <article class="itinerary-day">
+              <div class="day-marker">
+                <span>
+                  DAY{% if day.start_day != day.end_day %}S{% endif %}
+                </span>
+                <strong>{{ day.day_label }}</strong>
+              </div>
+
+              <div class="day-content">
+                <h3>
+                  {% if day.start_day != day.end_day %}Days{% else %}Day{% endif
+                  %} {{ day.day_label }} {% if day.is_flexible %} · Flexible{%
+                  endif %}
+                </h3>
+                <p>{{ day.activities }}</p>
+              </div>
+            </article>
+            {% endfor %} {% endif %}
+          </div>
+
+          {% else %}
+          <p>Itinerary details are not available for this destination.</p>
+          {% endfor %}
+        </div>
+        <p class="fine-print">
+          The itinerary is generated from the suggested itinerary information
+          available in the project dataset. Confirm local conditions and opening
+          times before travelling.
+        </p>
+      </section>
+
+      <section class="content-card">
+        <div class="section-title-row">
+          <div>
+            <p class="eyebrow eyebrow-dark">GOOD TO KNOW</p>
+            <h2>Before you go</h2>
+          </div>
+          <span class="section-symbol">✦</span>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Best seasons</span
+            ><strong>{{ plan.additional_information.best_seasons }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Safety rating</span
+            ><strong>{{ plan.additional_information.safety_rating }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Local cuisine</span
+            ><strong>{{ plan.additional_information.local_cuisine }}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Local culture</span
+            ><strong>{{ plan.additional_information.local_culture }}</strong>
+          </div>
+          <div class="detail-item detail-wide">
+            <span>Special considerations</span
+            ><strong
+              >{{ plan.additional_information.special_considerations }}</strong
+            >
+          </div>
+        </div>
+      </section>
+      <div class="bottom-action">
+        <a class="text-link" href="{{ url_for('home') }}">← Start a new trip</a>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <span>AI TRAVEL INTELLIGENCE</span
+      ><span>Discover thoughtfully. Travel meaningfully.</span>
+    </footer>
+  </body>
+</html>
